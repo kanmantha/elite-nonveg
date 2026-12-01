@@ -1,0 +1,123 @@
+import { useEffect } from 'react';
+import { HashRouter, Outlet, Route, Routes, useLocation } from 'react-router-dom';
+import { ArrowUp } from 'lucide-react';
+import SiteHeader from './components/layout/SiteHeader';
+import SiteFooter from './components/layout/SiteFooter';
+import CartDrawer from './components/layout/CartDrawer';
+import AiAssistant from './components/layout/AiAssistant';
+import AdminLayout from './components/layout/AdminLayout';
+import RiderLayout from './components/layout/RiderLayout';
+
+import HomePage from './pages/storefront/HomePage';
+import ShopPage from './pages/storefront/ShopPage';
+import ProductDetailPage from './pages/storefront/ProductDetailPage';
+import CartPage from './pages/storefront/CartPage';
+import CheckoutPage from './pages/storefront/CheckoutPage';
+import OrdersPage from './pages/storefront/OrdersPage';
+import OrderDetailPage from './pages/storefront/OrderDetailPage';
+import AccountPage from './pages/storefront/AccountPage';
+import WishlistPage from './pages/storefront/WishlistPage';
+import MembershipPage from './pages/storefront/MembershipPage';
+import RiderJoinPage from './pages/storefront/RiderJoinPage';
+import AboutPage from './pages/storefront/AboutPage';
+import NotFoundPage from './pages/storefront/NotFoundPage';
+
+import AdminDashboardPage from './pages/admin/AdminDashboardPage';
+import AdminOrdersPage from './pages/admin/AdminOrdersPage';
+import AdminProductsPage from './pages/admin/AdminProductsPage';
+import AdminCategoriesPage from './pages/admin/AdminCategoriesPage';
+import AdminCustomersPage from './pages/admin/AdminCustomersPage';
+import AdminReviewsPage from './pages/admin/AdminReviewsPage';
+import AdminGrowthPage from './pages/admin/AdminGrowthPage';
+import AdminAnalyticsPage from './pages/admin/AdminAnalyticsPage';
+import AdminTeamPage from './pages/admin/AdminTeamPage';
+import AdminSettingsPage from './pages/admin/AdminSettingsPage';
+import AdminInventoryPage from './pages/admin/AdminInventoryPage';
+import AdminRidersPage from './pages/admin/AdminRidersPage';
+import AdminSupportPage from './pages/admin/AdminSupportPage';
+import AdminBulkOrdersPage from './pages/admin/AdminBulkOrdersPage';
+import AdminMembershipPage from './pages/admin/AdminMembershipPage';
+import AdminQualityPage from './pages/admin/AdminQualityPage';
+import AdminSecurityPage from './pages/admin/AdminSecurityPage';
+import AdminForecastPage from './pages/admin/AdminForecastPage';
+
+import RiderOrdersPage from './pages/rider/RiderOrdersPage';
+import RiderPerformancePage from './pages/rider/RiderPerformancePage';
+import RiderNavigationPage from './pages/rider/RiderNavigationPage';
+
+function ScrollToTop() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [pathname]);
+  return null;
+}
+
+function StorefrontLayout() {
+  return (
+    <div className="sf-app">
+      <SiteHeader />
+      <main className="sf-main">
+        <Outlet />
+      </main>
+      <SiteFooter />
+      <CartDrawer />
+      <AiAssistant />
+      <button className="sf-scroll-top" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} aria-label="Scroll to top">
+        <ArrowUp size={17} />
+      </button>
+    </div>
+  );
+}
+
+export default function App() {
+  return (
+    <HashRouter>
+      <ScrollToTop />
+      <Routes>
+        <Route element={<StorefrontLayout />}>
+          <Route index element={<HomePage />} />
+          <Route path="shop" element={<ShopPage />} />
+          <Route path="product/:id" element={<ProductDetailPage />} />
+          <Route path="cart" element={<CartPage />} />
+          <Route path="checkout" element={<CheckoutPage />} />
+          <Route path="orders" element={<OrdersPage />} />
+          <Route path="orders/:id" element={<OrderDetailPage />} />
+          <Route path="account" element={<AccountPage />} />
+          <Route path="wishlist" element={<WishlistPage />} />
+          <Route path="membership" element={<MembershipPage />} />
+          <Route path="rider-join" element={<RiderJoinPage />} />
+          <Route path="about" element={<AboutPage />} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Route>
+
+        <Route path="/admin" element={<AdminLayout />}>
+          <Route index element={<AdminDashboardPage />} />
+          <Route path="orders" element={<AdminOrdersPage />} />
+          <Route path="products" element={<AdminProductsPage />} />
+          <Route path="categories" element={<AdminCategoriesPage />} />
+          <Route path="customers" element={<AdminCustomersPage />} />
+          <Route path="reviews" element={<AdminReviewsPage />} />
+          <Route path="growth" element={<AdminGrowthPage />} />
+          <Route path="analytics" element={<AdminAnalyticsPage />} />
+          <Route path="forecast" element={<AdminForecastPage />} />
+          <Route path="inventory" element={<AdminInventoryPage />} />
+          <Route path="riders" element={<AdminRidersPage />} />
+          <Route path="support" element={<AdminSupportPage />} />
+          <Route path="bulk-orders" element={<AdminBulkOrdersPage />} />
+          <Route path="membership" element={<AdminMembershipPage />} />
+          <Route path="quality" element={<AdminQualityPage />} />
+          <Route path="security" element={<AdminSecurityPage />} />
+          <Route path="team" element={<AdminTeamPage />} />
+          <Route path="settings" element={<AdminSettingsPage />} />
+        </Route>
+
+        <Route path="/rider" element={<RiderLayout />}>
+          <Route index element={<RiderOrdersPage />} />
+          <Route path="performance" element={<RiderPerformancePage />} />
+          <Route path="navigation" element={<RiderNavigationPage />} />
+        </Route>
+      </Routes>
+    </HashRouter>
+  );
+}

@@ -1,0 +1,33 @@
+/* Shared design tokens. Brand palette follows the supplied v14 admin reference. */
+:root {
+  --red: #d32323;
+  --red-dark: #a91818;
+  --red-soft: #fff1f1;
+  --red-tint: #ffe3e3;
+  --ink: #141518;
+  --charcoal: #22242a;
+  --slate: #64748b;
+  --line: #e2e6ec;
+  --surface: #ffffff;
+  --canvas: #f6f7f9;
+  --cream: #fbf6f0;
+  --green: #136f3a;
+  --green-soft: #e7f7ee;
+  --amber: #9a5b00;
+  --amber-soft: #fff5e5;
+  --danger: #b91c1c;
+  --danger-soft: #ffeaea;
+
+  --radius-sm: 8px;
+  --radius: 14px;
+  --radius-lg: 22px;
+  --shadow-sm: 0 2px 8px rgb(20 21 24 / 6%);
+  --shadow: 0 12px 32px rgb(20 21 24 / 10%);
+  --shadow-lg: 0 24px 60px rgb(20 21 24 / 18%);
+
+  --font-sans: 'DM Sans', Inter, 'Segoe UI', system-ui, sans-serif;
+  --font-display: 'Playfair Display', Georgia, serif;
+
+  --header-height: 74px;
+  --sidebar-width: 256px;
+}
