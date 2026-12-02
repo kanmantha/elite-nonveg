@@ -131,18 +131,25 @@ export const SEED_STATE = {
     { id: 'PO-1001', supplier: 'Deccan Poultry Farms', date: '2026-12-01', expected: '2026-12-02', items: 'Chicken whole · 50 kg', total: 22500, status: 'Received', paid: 22500 },
     { id: 'PO-1002', supplier: 'Coastal Catch Traders', date: '2026-12-01', expected: '2026-12-02', items: 'Vanjaram · 20 kg', total: 34000, status: 'Ordered', paid: 0 },
   ],
+  grns: [
+    { id: 'GRN-1001', poId: 'PO-1001', supplier: 'Deccan Poultry Farms', date: '2026-12-02', receivedBy: 'Operations Staff', status: 'Received', items: [{ product: 'Chicken Biryani Cuts', ordered: 50, received: 50, rejected: 0 }] },
+  ],
+  supplierPayments: [
+    { id: 'PAY-1001', supplier: 'Deccan Poultry Farms', poId: 'PO-1001', date: '2026-12-02', amount: 22500, mode: 'Bank', ref: 'UTR12345', status: 'Paid' },
+  ],
   expenses: [
     { id: 1, date: '2026-12-01', category: 'Packaging', vendor: 'PackPro', amount: 3200, mode: 'UPI', note: 'Insulated boxes', status: 'Paid' },
     { id: 2, date: '2026-12-01', category: 'Fuel', vendor: 'HP Petrol', amount: 1800, mode: 'Card', note: 'Delivery bikes', status: 'Paid' },
     { id: 3, date: '2026-11-30', category: 'Rent', vendor: 'Warehouse', amount: 25000, mode: 'Bank', note: 'Monthly rent', status: 'Paid' },
   ],
   invoices: [
-    { id: 'INV-1001', orderId: 'EN1001', customer: 'Ravi Kumar', date: '2026-12-01', subtotal: 298, tax: 0, total: 298, status: 'Paid' },
-    { id: 'INV-1002', orderId: 'EN1002', customer: 'Sana Ali', date: '2026-12-01', subtotal: 1358, tax: 0, total: 1358, status: 'Due' },
+    { id: 'INV-1001', orderId: 'EN1001', customer: 'Ravi Kumar', date: '2026-12-01', subtotal: 298, tax: 0, total: 298, status: 'Paid', gstRate: 0 },
+    { id: 'INV-1002', orderId: 'EN1002', customer: 'Sana Ali', date: '2026-12-01', subtotal: 1358, tax: 0, total: 1358, status: 'Due', gstRate: 0 },
   ],
   inventoryLedger: [
-    { id: 1, date: '2026-12-01', product: 'Chicken Biryani Cuts', type: 'Sale', qty: -2, ref: 'EN1001', by: 'System' },
-    { id: 2, date: '2026-12-01', product: 'Chicken Biryani Cuts', type: 'Purchase', qty: 20, ref: 'PO-1001', by: 'Owner' },
+    { id: 1, date: '2026-12-01', product: 'Chicken Biryani Cuts', type: 'Sale', qty: -2, ref: 'EN1001', by: 'System', balance: 36 },
+    { id: 2, date: '2026-12-01', product: 'Chicken Biryani Cuts', type: 'Purchase', qty: 20, ref: 'PO-1001', by: 'Owner', balance: 56 },
+    { id: 3, date: '2026-12-02', product: 'Chicken Biryani Cuts', type: 'GRN', qty: 50, ref: 'GRN-1001', by: 'Operations Staff', balance: 106 },
   ],
   pincodes: DELIVERY_ZONES,
   riders: [

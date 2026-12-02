@@ -48,6 +48,9 @@ import AdminVendorsPage from './pages/admin/AdminVendorsPage';
 import AdminPurchasesPage from './pages/admin/AdminPurchasesPage';
 import AdminExpensesPage from './pages/admin/AdminExpensesPage';
 import AdminInvoicesPage from './pages/admin/AdminInvoicesPage';
+import AdminStockLedgerPage from './pages/admin/AdminStockLedgerPage';
+import AdminGrnPage from './pages/admin/AdminGrnPage';
+import AdminSupplierPaymentsPage from './pages/admin/AdminSupplierPaymentsPage';
 
 import RiderOrdersPage from './pages/rider/RiderOrdersPage';
 import RiderPerformancePage from './pages/rider/RiderPerformancePage';
@@ -116,10 +119,13 @@ export default function App() {
           <Route path="analytics" element={<AdminAnalyticsPage />} />
           <Route path="forecast" element={<AdminForecastPage />} />
           <Route path="inventory" element={<AdminInventoryPage />} />
+          <Route path="stock-ledger" element={<AdminStockLedgerPage />} />
           <Route path="vendors" element={<AdminVendorsPage />} />
           <Route path="purchases" element={<AdminPurchasesPage />} />
+          <Route path="grn" element={<AdminGrnPage />} />
           <Route path="expenses" element={<AdminExpensesPage />} />
           <Route path="invoices" element={<AdminInvoicesPage />} />
+          <Route path="supplier-payments" element={<AdminSupplierPaymentsPage />} />
           <Route path="riders" element={<AdminRidersPage />} />
           <Route path="support" element={<AdminSupportPage />} />
           <Route path="bulk-orders" element={<AdminBulkOrdersPage />} />

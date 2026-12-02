@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useMemo, useReducer } from 'react
 import { SEED_NOTIFICATIONS, SEED_STATE, SEED_USER } from '../data/seed';
 import { cartKey } from '../utils/pricing';
 
-const STORAGE_KEY = 'elite_nonveg_react_v2';
+const STORAGE_KEY = 'elite_nonveg_react_v3';
 
 const DEFAULT_ADDRESSES = [
   {
@@ -44,6 +44,13 @@ function loadState() {
       settings: { ...base.settings, ...stored.settings },
       user: { ...base.user, ...stored.user },
       compare: stored.compare || [],
+      grns: stored.grns || base.grns,
+      supplierPayments: stored.supplierPayments || base.supplierPayments,
+      inventoryLedger: stored.inventoryLedger || base.inventoryLedger,
+      invoices: stored.invoices || base.invoices,
+      expenses: stored.expenses || base.expenses,
+      purchaseOrders: stored.purchaseOrders || base.purchaseOrders,
+      suppliers: stored.suppliers || base.suppliers,
     };
   } catch {
     return buildInitialState();

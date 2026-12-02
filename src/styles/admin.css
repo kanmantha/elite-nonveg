@@ -1197,3 +1197,16 @@
   .ad-pos-grid { grid-template-columns: repeat(3, 1fr); gap: 8px; }
   .ad-label-card { break-inside: avoid; box-shadow: none; }
 }
+
+/* ERP pass 2: sliding admin menu */
+.ad-nav { overflow-y: auto; padding-bottom: 12px; }
+.ad-nav-group { margin-bottom: 2px; }
+.ad-nav-title-btn { width: 100%; border: 0; background: transparent; cursor: pointer; padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; color: #aeb7c6; font: inherit; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.ad-nav-title-btn:hover { color: #fff; background: rgba(255,255,255,.04); }
+.ad-nav-title-left { display: inline-flex; align-items: center; gap: 8px; }
+.ad-nav-caret { transition: transform .2s ease; opacity: .8; }
+.ad-nav-caret.open { transform: rotate(180deg); }
+.ad-nav-items { overflow: hidden; transition: max-height .25s ease; }
+.ad-nav-group.is-open .ad-nav-title-btn { color: #fff; }
+.ad-nav-item { padding-left: 36px; font-size: 13px; }
+@media (max-width: 980px) { .ad-side { overflow-y: auto; } }
