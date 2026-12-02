@@ -1,88 +1,56 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import {
-  Banknote,
-  CheckCircle2,
-  CreditCard,
-  LockKeyhole,
-  MapPin,
-  Plus,
-  Smartphone,
-  Snowflake,
-  Wallet,
-} from 'lucide-react';
+import { CheckCircle2, LockKeyhole } from 'lucide-react';
 import { useStore } from '../../app/StoreContext';
 import { useToast } from '../../app/ToastContext';
-import EmptyState from '../../components/ui/EmptyState';
 import { Field, InputField } from '../../components/ui/Fields';
 import { DELIVERY_SLOTS, DELIVERY_ZONES } from '../../data/categories';
 import { money, orderNumber, todayLabel } from '../../utils/format';
 import { cartTotals, couponLabel, describeCartLines, hydrateCart } from '../../utils/pricing';
 
-const PAYMENTS = [
-  { id: 'upi', label: 'UPI', icon: Smartphone, note: 'GPay, PhonePe, Paytm' },
-  { id: 'card', label: 'Card', icon: CreditCard, note: 'Visa, Mastercard, RuPay' },
-  { id: 'cod', label: 'Cash on delivery', icon: Banknote, note: 'Pay at your door' },
-  { id: 'wallet', label: 'Elite wallet', icon: Wallet, note: 'Use rewards & credits' },
-];
+const PAYMENTS = ['UPI / QR', 'Credit / Debit Card', 'Cash on delivery', 'Wallet'];
 
 export default function CheckoutPage() {
   const navigate = useNavigate();
   const { state, dispatch } = useStore();
   const notify = useToast();
-  const [addressId, setAddressId] = useState(state.addresses[0]?.id || '');
-  const [showAddressForm, setShowAddressForm] = useState(false);
+  const [billing, setBilling] = useState({
+    firstName: state.user.name?.split(' ')[0] || '',
+    lastName: state.user.name?.split(' ').slice(1).join(' ') || '',
+    company: '', country: 'India', address1: state.addresses[0]?.line || '', address2: '',
+    city: state.addresses[0]?.city || 'Hyderabad', stateName: 'Telangana',
+    pincode: state.addresses[0]?.pincode || '', phone: state.user.phone || '', email: state.user.email || '',
+  });
   const [slot, setSlot] = useState(DELIVERY_SLOTS[0].id);
-  const [payment, setPayment] = useState('upi');
+  const [payment, setPayment] = useState(PAYMENTS[0]);
   const [note, setNote] = useState('');
-  const [newAddress, setNewAddress] = useState({ label: 'Home', name: '', line: '', city: 'Hyderabad', pincode: '', phone: '' });
+  const [agree, setAgree] = useState(true);
 
   const lines = hydrateCart(state.cart, state.products);
-  const address = state.addresses.find((item) => item.id === addressId) || state.addresses[0];
-  const zone = DELIVERY_ZONES.find((item) => item.pincode === address?.pincode);
-  const coupon = state.coupons.find(
-    (item) => item.code.toLowerCase() === state.couponCode.toLowerCase() && item.status === 'Active',
-  );
+  const coupon = state.coupons.find((c) => c.code.toLowerCase() === state.couponCode.toLowerCase() && c.status === 'Active');
+  const zone = DELIVERY_ZONES.find((z) => z.pincode === billing.pincode);
   const totals = cartTotals(lines, coupon, zone?.fee ?? 49);
-  const needsPrebook = lines.some((line) => line.product.prebook);
-  const selectedSlot = DELIVERY_SLOTS.find((item) => item.id === slot);
-  const slotMismatch = needsPrebook && selectedSlot?.type === 'same-day';
+  const needsPrebook = lines.some((l) => l.product.prebook);
+  const selectedSlot = DELIVERY_SLOTS.find((s) => s.id === slot);
 
-  const saveAddress = (event) => {
-    event.preventDefault();
-    if (!/^\d{6}$/.test(newAddress.pincode)) return notify('Enter a valid 6-digit pincode');
-    const record = { ...newAddress, id: `addr-${Date.now()}`, isDefault: state.addresses.length === 0 };
-    dispatch({ type: 'ADD_ADDRESS', address: record });
-    setAddressId(record.id);
-    setShowAddressForm(false);
-    notify('Address saved');
-  };
+  const set = (k, v) => setBilling((b) => ({ ...b, [k]: v }));
 
-  const placeOrder = () => {
+  const placeOrder = (e) => {
+    e.preventDefault();
     if (lines.length === 0) return notify('Your cart is empty');
-    if (!address) return notify('Add a delivery address first');
-    if (!zone) return notify('This pincode is not serviceable yet');
-    if (totals.subtotal < zone.minimum) return notify(`Minimum order for ${zone.area} is ${money(zone.minimum)}`);
-    if (slotMismatch) return notify('Fish and seafood need a next-day pre-book slot');
+    if (!billing.firstName || !billing.address1 || !/^\d{6}$/.test(billing.pincode) || !billing.phone) return notify('Please fill required billing details');
+    if (!zone) return notify('This pincode is not serviceable');
+    if (needsPrebook && selectedSlot?.type === 'same-day') return notify('Fish/seafood needs a next-day pre-book slot');
+    if (!agree) return notify('Please accept terms and conditions');
 
     const id = orderNumber();
     dispatch({
-      type: 'PLACE_ORDER',
-      lines: state.cart,
+      type: 'PLACE_ORDER', lines: state.cart,
       order: {
-        id,
-        customer: address.name,
-        phone: address.phone,
-        address: `${address.line}, ${address.city} - ${address.pincode}`,
-        items: describeCartLines(lines),
-        total: totals.total,
-        payment: PAYMENTS.find((item) => item.id === payment)?.label,
-        status: 'New',
-        slot: selectedSlot.label,
-        channel: 'Website',
-        rider: '',
-        note,
-        placedAt: new Date().toISOString(),
+        id, customer: `${billing.firstName} ${billing.lastName}`.trim(), phone: billing.phone,
+        address: `${billing.address1}, ${billing.city}, ${billing.stateName} - ${billing.pincode}`,
+        items: describeCartLines(lines), total: totals.total, payment, status: 'New',
+        slot: selectedSlot.label, channel: 'Website', rider: '', note, placedAt: new Date().toISOString(),
         timeline: [
           { label: 'Order confirmed', time: 'Just now', done: true },
           { label: 'Packing your order', time: 'Next 30 mins', done: false },
@@ -96,126 +64,81 @@ export default function CheckoutPage() {
   };
 
   if (lines.length === 0) {
-    return (
-      <div className="container sf-not-found">
-        <EmptyState title="Nothing to check out" description="Your basket is empty." action={<Link to="/shop" className="btn">Shop now</Link>} />
-      </div>
-    );
+    return <div className="container sf-not-found"><h1>Your cart is empty</h1><Link to="/shop" className="btn">Return to shop</Link></div>;
   }
 
   return (
     <div className="container sf-checkout-page">
-      <div className="sf-page-heading">
-        <div className="eyebrow">Secure one-page checkout</div>
-        <h1 className="section-title">Confirm your order</h1>
-        <p className="muted">Address, delivery slot and payment in one place.</p>
-      </div>
+      <div className="sf-breadcrumbs"><Link to="/">Home</Link> / <span>Checkout</span></div>
+      <h1 className="section-title" style={{ marginBottom: 24 }}>Checkout</h1>
 
-      <div className="sf-checkout-layout">
-        <div className="sf-checkout-main">
+      <form className="sf-checkout-layout" onSubmit={placeOrder}>
+        <div>
           <section className="panel sf-checkout-section">
-            <div className="row-between">
-              <h3 className="panel-title"><MapPin size={17} /> Delivery address</h3>
-              <button className="sf-link-button" onClick={() => setShowAddressForm(!showAddressForm)}><Plus size={14} /> Add new</button>
+            <h3 className="panel-title">Billing details</h3>
+            <div className="grid2">
+              <InputField label="First name *" required value={billing.firstName} onChange={(e) => set('firstName', e.target.value)} />
+              <InputField label="Last name *" value={billing.lastName} onChange={(e) => set('lastName', e.target.value)} />
+              <InputField label="Company name (optional)" className="span-2" value={billing.company} onChange={(e) => set('company', e.target.value)} />
+              <InputField label="Country / Region *" value={billing.country} onChange={(e) => set('country', e.target.value)} />
+              <InputField label="State *" value={billing.stateName} onChange={(e) => set('stateName', e.target.value)} />
+              <InputField label="Street address *" className="span-2" required value={billing.address1} onChange={(e) => set('address1', e.target.value)} placeholder="House number and street name" />
+              <InputField label="Apartment, suite, etc. (optional)" className="span-2" value={billing.address2} onChange={(e) => set('address2', e.target.value)} />
+              <InputField label="Town / City *" required value={billing.city} onChange={(e) => set('city', e.target.value)} />
+              <InputField label="PIN Code *" required maxLength={6} value={billing.pincode} onChange={(e) => set('pincode', e.target.value.replace(/\D/g, ''))} />
+              <InputField label="Phone *" required value={billing.phone} onChange={(e) => set('phone', e.target.value)} />
+              <InputField label="Email address *" type="email" required value={billing.email} onChange={(e) => set('email', e.target.value)} />
             </div>
-            <div className="sf-address-list">
-              {state.addresses.map((item) => (
-                <button
-                  key={item.id}
-                  className={`sf-address-card${addressId === item.id ? ' active' : ''}`}
-                  onClick={() => setAddressId(item.id)}
-                >
-                  <span className="sf-radio-dot" />
-                  <div>
-                    <b>{item.label} · {item.name}</b>
-                    <p>{item.line}, {item.city} - {item.pincode}</p>
-                    <small className="subtle">{item.phone}</small>
-                  </div>
-                </button>
-              ))}
-            </div>
-            {address && !zone && <div className="sf-inline-warning">This pincode is not currently serviceable.</div>}
-            {showAddressForm && (
-              <form className="sf-address-form" onSubmit={saveAddress}>
-                <InputField label="Label" value={newAddress.label} onChange={(e) => setNewAddress({ ...newAddress, label: e.target.value })} />
-                <InputField label="Full name" required value={newAddress.name} onChange={(e) => setNewAddress({ ...newAddress, name: e.target.value })} />
-                <InputField label="Flat, building, street" required value={newAddress.line} onChange={(e) => setNewAddress({ ...newAddress, line: e.target.value })} />
-                <InputField label="Pincode" required maxLength={6} value={newAddress.pincode} onChange={(e) => setNewAddress({ ...newAddress, pincode: e.target.value.replace(/\D/g, '') })} />
-                <InputField label="Mobile number" required value={newAddress.phone} onChange={(e) => setNewAddress({ ...newAddress, phone: e.target.value })} />
-                <div className="sf-address-form-actions"><button className="btn btn-sm" type="submit">Save address</button></div>
-              </form>
-            )}
+            {billing.pincode.length === 6 && !zone && <div className="sf-inline-warning">This pincode is not serviceable in demo zones.</div>}
           </section>
 
           <section className="panel sf-checkout-section">
             <h3 className="panel-title">Delivery slot</h3>
-            {needsPrebook && (
-              <div className="sf-inline-note"><Snowflake size={15} /> Your basket has fish/seafood — choose a next-day pre-book slot.</div>
-            )}
+            {needsPrebook && <div className="sf-inline-note">Fish/seafood in cart: please select a next-day pre-book slot.</div>}
             <div className="sf-slot-grid">
-              {DELIVERY_SLOTS.map((item) => (
-                <button
-                  key={item.id}
-                  className={`sf-slot${slot === item.id ? ' active' : ''}`}
-                  onClick={() => setSlot(item.id)}
-                >
-                  <b>{item.label}</b>
-                  <small>{item.type === 'same-day' ? 'Same-day delivery' : 'Next-day delivery'}</small>
+              {DELIVERY_SLOTS.map((s) => (
+                <button key={s.id} type="button" className={`sf-slot ${slot === s.id ? 'active' : ''}`} onClick={() => setSlot(s.id)}>
+                  <b>{s.label}</b><small>{s.type === 'same-day' ? 'Same day' : 'Next day'}</small>
                 </button>
               ))}
             </div>
-            <Field label="Delivery note (optional)">
-              <input className="input" value={note} onChange={(event) => setNote(event.target.value)} placeholder="e.g. medium biryani pieces, ring the bell" />
+            <Field label="Order notes (optional)">
+              <textarea className="textarea" rows={3} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Notes about your order, e.g. special notes for delivery." />
             </Field>
-          </section>
-
-          <section className="panel sf-checkout-section">
-            <h3 className="panel-title">Payment method</h3>
-            <div className="sf-payment-grid">
-              {PAYMENTS.map((item) => (
-                <button
-                  key={item.id}
-                  className={`sf-payment-option${payment === item.id ? ' active' : ''}`}
-                  onClick={() => setPayment(item.id)}
-                >
-                  <item.icon size={19} />
-                  <span><b>{item.label}</b><small>{item.note}</small></span>
-                </button>
-              ))}
-            </div>
-            {payment === 'upi' && <InputField label="UPI ID (optional in demo)" placeholder="yourname@upi" />}
-            {payment === 'card' && (
-              <div className="sf-card-fields">
-                <InputField label="Card number" placeholder="0000 0000 0000 0000" />
-                <div className="grid" style={{ gridTemplateColumns: '1fr 1fr' }}>
-                  <InputField label="Expiry" placeholder="MM/YY" />
-                  <InputField label="CVV" placeholder="•••" />
-                </div>
-              </div>
-            )}
-            <div className="sf-inline-note"><LockKeyhole size={15} /> Payments are simulated. No card or UPI details are sent anywhere.</div>
           </section>
         </div>
 
         <aside className="sf-summary panel sf-checkout-summary">
           <h3 className="panel-title">Your order</h3>
-          <div className="sf-checkout-items">
+          <div className="en-order-review">
+            <div className="sf-price-row" style={{ fontWeight: 700 }}><span>Product</span><span>Subtotal</span></div>
             {lines.map((line) => (
-              <div className="sf-checkout-item" key={line.key}>
-                <img src={line.product.image} alt="" />
-                <div><b>{line.product.name}</b><small>{line.weight} · {line.cutting || 'Standard'} × {line.quantity}</small></div>
-                <b>{money(line.lineTotal)}</b>
-              </div>
+              <div key={line.key} className="sf-price-row"><span>{line.product.name} × {line.quantity}<div className="subtle">{line.weight}{line.cutting ? `, ${line.cutting}` : ''}</div></span><b>{money(line.lineTotal)}</b></div>
+            ))}
+            <div className="sf-price-row"><span>Subtotal</span><b>{money(totals.subtotal)}</b></div>
+            {totals.discount > 0 && <div className="sf-price-row discount"><span>Coupon {coupon?.code}</span><b>- {money(totals.discount)}</b></div>}
+            <div className="sf-price-row"><span>Shipping</span><b>{totals.delivery === 0 ? 'Free shipping' : money(totals.delivery)}</b></div>
+            <div className="sf-price-row total"><span>Total</span><b>{money(totals.total)}</b></div>
+          </div>
+
+          <div className="en-payment-list">
+            {PAYMENTS.map((p) => (
+              <label key={p} className={`en-payment-item ${payment === p ? 'active' : ''}`}>
+                <input type="radio" name="payment" checked={payment === p} onChange={() => setPayment(p)} />
+                <span>{p}</span>
+              </label>
             ))}
           </div>
-          <div className="sf-price-row"><span>Subtotal</span><b>{money(totals.subtotal)}</b></div>
-          {totals.discount > 0 && <div className="sf-price-row discount"><span>{coupon.code} · {couponLabel(coupon)}</span><b>− {money(totals.discount)}</b></div>}
-          <div className="sf-price-row"><span>Delivery</span><b>{totals.delivery === 0 ? 'FREE' : money(totals.delivery)}</b></div>
-          <div className="sf-price-row total"><span>Total</span><b>{money(totals.total)}</b></div>
-          <button className="btn btn-lg btn-block" onClick={placeOrder}><CheckCircle2 size={17} /> Place order</button>
-          <div className="sf-secure-note">SSL-ready checkout · {todayLabel()}</div>
+
+          <label className="checkline" style={{ fontSize: 13, margin: '16px 0', alignItems: 'flex-start' }}>
+            <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} style={{ marginTop: 3 }} />
+            <span>I have read and agree to the website terms and conditions *</span>
+          </label>
+
+          <button className="btn btn-lg btn-block" type="submit"><CheckCircle2 size={17} /> Place order</button>
+          <div className="sf-secure-note"><LockKeyhole size={13} /> Secure demo checkout · {todayLabel()}</div>
         </aside>
-      </div>
+      </form>
     </div>
   );
 }

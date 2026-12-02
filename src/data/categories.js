@@ -3,55 +3,14 @@
  * renders without third-party requests at runtime.
  */
 export const CATEGORIES = [
-  {
-    id: 'chicken',
-    name: 'Chicken',
-    tagline: 'Whole, curry cut & boneless',
-    image: '/images/categories/chicken.jpg',
-    accent: '#D32323',
-  },
-  {
-    id: 'mutton',
-    name: 'Mutton',
-    tagline: 'Tender biryani & curry cuts',
-    image: '/images/categories/mutton.jpg',
-    accent: '#9A3421',
-  },
-  {
-    id: 'fish',
-    name: 'Fish',
-    tagline: 'Coastal & freshwater catch',
-    image: '/images/categories/fish.jpg',
-    accent: '#16647A',
-  },
-  {
-    id: 'seafood',
-    name: 'Seafood',
-    tagline: 'Prawns, crab & squid',
-    image: '/images/categories/seafood.jpg',
-    accent: '#B45309',
-  },
-  {
-    id: 'ready-to-cook',
-    name: 'Ready-to-Cook',
-    tagline: 'Marinated & ready-to-fry',
-    image: '/images/categories/ready-to-cook.jpg',
-    accent: '#7C3AED',
-  },
-  {
-    id: 'pickles',
-    name: 'Pickles',
-    tagline: 'Small-batch traditional jars',
-    image: '/images/categories/pickles.jpg',
-    accent: '#B91C1C',
-  },
-  {
-    id: 'cooked',
-    name: 'Cooked Food',
-    tagline: 'Heat, serve & enjoy',
-    image: '/images/categories/cooked.jpg',
-    accent: '#047857',
-  },
+  { id: 'fresh-water', name: 'Fresh Water', tagline: 'River & freshwater fish', image: '/images/categories/fish.jpg', accent: '#16647A' },
+  { id: 'sea-food', name: 'Sea Food', tagline: 'Coastal sea fish', image: '/images/categories/seafood.jpg', accent: '#0F766E' },
+  { id: 'prawns', name: 'Prawns', tagline: 'Fresh & cleaned prawns', image: '/images/products/white-prawns.jpg', accent: '#B45309' },
+  { id: 'crabs', name: 'Crabs', tagline: 'Live & cleaned crabs', image: '/images/products/crab.jpg', accent: '#9A3412' },
+  { id: 'chicken', name: 'Chicken', tagline: 'Whole, curry cut & boneless', image: '/images/categories/chicken.jpg', accent: '#D32323' },
+  { id: 'mutton', name: 'Mutton', tagline: 'Tender biryani & curry cuts', image: '/images/categories/mutton.jpg', accent: '#9A3421' },
+  { id: 'eggs', name: 'Eggs', tagline: 'Farm fresh eggs', image: '/images/products/whole-chicken.jpg', accent: '#CA8A04' },
+  { id: 'bulk-business-orders', name: 'Bulk Business Orders', tagline: 'Restaurants & hotels', image: '/images/categories/cooked.jpg', accent: '#374151' },
 ];
 
 export const CUTTING_STYLES = [

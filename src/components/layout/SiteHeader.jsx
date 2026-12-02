@@ -1,203 +1,149 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import {
-  Bell,
-  Heart,
-  LayoutDashboard,
-  Menu,
-  Phone,
-  Search,
-  ShoppingBag,
-  Truck,
-  UserRound,
-  X,
+  ChevronDown, GitCompareArrows, Heart, Menu, Phone, Search, ShoppingBag, User, X,
 } from 'lucide-react';
 import { useStore } from '../../app/StoreContext';
 import { useUi } from '../../app/UiContext';
 import { money } from '../../utils/format';
 import { cartTotals, hydrateCart } from '../../utils/pricing';
 
-const NAV_LINKS = [
-  { label: 'Shop', to: '/shop' },
-  { label: 'Chicken', to: '/shop?category=chicken' },
-  { label: 'Mutton', to: '/shop?category=mutton' },
-  { label: 'Fish & Seafood', to: '/shop?category=fish' },
-  { label: 'Ready-to-Cook', to: '/shop?category=ready-to-cook' },
-  { label: 'Pickles', to: '/shop?category=pickles' },
+const NAV = [
+  { label: 'HOME', to: '/' },
+  { label: 'ABOUT', to: '/about' },
+  { label: 'FISH', to: '/shop?category=fish' },
+  { label: 'CHICKEN', to: '/shop?category=chicken' },
+  { label: 'MUTTON', to: '/shop?category=mutton' },
+  { label: 'EGGS', to: '/shop?category=eggs' },
+  { label: 'CONTACT US', to: '/contact-us' },
 ];
 
 export default function SiteHeader() {
   const navigate = useNavigate();
-  const { state, dispatch } = useStore();
-  const { setCartOpen, notificationsOpen, setNotificationsOpen, mobileMenuOpen, setMobileMenuOpen } = useUi();
+  const { state } = useStore();
+  const { setCartOpen, mobileMenuOpen, setMobileMenuOpen } = useUi();
   const [query, setQuery] = useState('');
-  const searchRef = useRef(null);
+  const [catOpen, setCatOpen] = useState(false);
+  const [selectedCat, setSelectedCat] = useState('All Categories');
+  const catRef = useRef(null);
 
   const lines = hydrateCart(state.cart, state.products);
-  const { total } = cartTotals(lines, null);
-  const cartCount = lines.reduce((sum, line) => sum + line.quantity, 0);
-  const unread = state.notifications.filter((item) => !item.read).length;
-  const suggestions = query.trim()
-    ? state.products
-        .filter((product) => `${product.name} ${product.category} ${product.sku}`.toLowerCase().includes(query.toLowerCase()))
-        .slice(0, 5)
-    : [];
+  const count = lines.reduce((sum, line) => sum + line.quantity, 0);
+  const coupon = state.coupons.find((c) => c.code.toLowerCase() === state.couponCode.toLowerCase() && c.status === 'Active');
+  const { total } = cartTotals(lines, coupon);
+  const categories = useMemo(() => ['All Categories', ...new Set(state.products.map((p) => p.category))], [state.products]);
 
   useEffect(() => {
-    const onKey = (event) => {
-      if (event.key === '/' && document.activeElement?.tagName !== 'INPUT') {
-        event.preventDefault();
-        searchRef.current?.focus();
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    const close = (e) => { if (catRef.current && !catRef.current.contains(e.target)) setCatOpen(false); };
+    document.addEventListener('mousedown', close);
+    return () => document.removeEventListener('mousedown', close);
   }, []);
 
-  const submitSearch = (event) => {
-    event.preventDefault();
+  useEffect(() => {
+    document.body.style.overflow = mobileMenuOpen ? 'hidden' : '';
+    return () => { document.body.style.overflow = ''; };
+  }, [mobileMenuOpen]);
+
+  const submitSearch = (e) => {
+    e.preventDefault();
+    const params = new URLSearchParams();
+    if (query.trim()) params.set('q', query.trim());
+    if (selectedCat !== 'All Categories') {
+      const match = { 'Chicken': 'chicken', 'Mutton': 'mutton', 'Fish': 'fish', 'Seafood': 'seafood', 'Eggs': 'eggs' }[selectedCat];
+      if (match) params.set('category', match);
+    }
+    navigate(`/shop${params.toString() ? `?${params}` : ''}`);
     setMobileMenuOpen(false);
-    navigate(query.trim() ? `/shop?q=${encodeURIComponent(query.trim())}` : '/shop');
   };
 
   return (
-    <header className="sf-header">
-      <div className="sf-topbar">
-        <div className="container sf-topbar-inner">
-          <span>Fresh-cut on order · Insulated doorstep delivery across Hyderabad</span>
-          <div className="row">
-            <a href="tel:+914000000000" className="hide-mobile">
-              <Phone size={13} /> 1800 123 4567
-            </a>
-            <span className="sf-top-divider" />
-            <Link to="/admin">
-              <LayoutDashboard size={13} /> Admin
-            </Link>
-            <Link to="/rider">
-              <Truck size={13} /> Rider
-            </Link>
+    <header className="en-header">
+      <div className="en-topbar">
+        <div className="container en-topbar-inner">
+          <div className="en-topbar-left">
+            <span><Phone size={13} /> Get Your Order Delivered By Calling on <a href="tel:8886522260"><b>8886522260</b></a></span>
+          </div>
+          <div className="en-topbar-right">
+            <span>Free Shipping on Order Above Rs.699</span>
+            <Link to="/contact-us">Need Help?</Link>
           </div>
         </div>
       </div>
 
-      <div className="container sf-mainbar">
-        <button className="icon-btn only-mobile" onClick={() => setMobileMenuOpen(!mobileMenuOpen)} aria-label="Toggle menu">
-          {mobileMenuOpen ? <X size={19} /> : <Menu size={19} />}
-        </button>
+      <div className="container en-mainbar">
+        <button className="en-mobile-toggle only-mobile" onClick={() => setMobileMenuOpen(true)} aria-label="Open menu"><Menu size={22} /></button>
 
-        <Link to="/" className="sf-brand" aria-label="Elite Nonveg home">
-          <span className="sf-brand-mark">EN</span>
-          <span>
-            <b>ELITE</b> NONVEG
-            <small>Fresh from the source</small>
-          </span>
+        <Link to="/" className="en-brand" aria-label="Elite Nonveg home">
+          <span className="en-brand-icon">EN</span>
+          <span className="en-brand-text"><b>ELITE</b><span>NON-VEG</span><small>Fresh & Hygienic</small></span>
         </Link>
 
-        <nav className={`sf-nav${mobileMenuOpen ? ' is-open' : ''}`}>
-          {NAV_LINKS.map((link) => (
-            <NavLink
-              key={link.label}
-              to={link.to}
-              className={({ isActive }) => (isActive ? 'active' : '')}
-              onClick={() => setMobileMenuOpen(false)}
-            >
-              {link.label}
-            </NavLink>
-          ))}
-          <NavLink to="/membership" onClick={() => setMobileMenuOpen(false)}>
-            Membership
-          </NavLink>
-          <NavLink to="/rider-join" onClick={() => setMobileMenuOpen(false)}>
-            Rider Join Us
-          </NavLink>
-        </nav>
-
-        <form className="sf-search" onSubmit={submitSearch}>
-          <Search size={17} />
-          <input
-            ref={searchRef}
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search chicken, fish, pickles…"
-            aria-label="Search products"
-          />
-          {query && (
-            <button type="button" onClick={() => setQuery('')} aria-label="Clear search">
-              <X size={15} />
+        <form className="en-search hide-mobile" onSubmit={submitSearch}>
+          <div className="en-search-cat" ref={catRef}>
+            <button type="button" onClick={() => setCatOpen(!catOpen)}>
+              {selectedCat} <ChevronDown size={14} />
             </button>
-          )}
-          {suggestions.length > 0 && (
-            <div className="sf-search-results">
-              {suggestions.map((product) => (
-                <button
-                  key={product.id}
-                  type="button"
-                  onClick={() => {
-                    setQuery('');
-                    navigate(`/product/${product.id}`);
-                  }}
-                >
-                  <img src={product.image} alt="" />
-                  <span>
-                    <b>{product.name}</b>
-                    <small>{product.category} · {money(product.price)}</small>
-                  </span>
-                </button>
-              ))}
-            </div>
-          )}
-        </form>
-
-        <div className="sf-header-actions">
-          <div className="sf-notification-wrap">
-            <button
-              className="sf-icon-action"
-              onClick={() => setNotificationsOpen(!notificationsOpen)}
-              aria-label="Notifications"
-            >
-              <Bell size={19} />
-              {unread > 0 && <span className="sf-count">{unread}</span>}
-            </button>
-            {notificationsOpen && (
-              <div className="sf-popover">
-                <div className="row-between">
-                  <b>Notifications</b>
-                  <button
-                    className="sf-link-button"
-                    onClick={() => dispatch({ type: 'MARK_NOTIFICATIONS_READ' })}
-                  >
-                    Mark all read
-                  </button>
-                </div>
-                {state.notifications.slice(0, 5).map((item) => (
-                  <div key={item.id} className={`sf-notification${item.read ? '' : ' unread'}`}>
-                    <b>{item.title}</b>
-                    <p>{item.body}</p>
-                    <small>{item.time}</small>
-                  </div>
+            {catOpen && (
+              <div className="en-search-cat-menu">
+                {categories.map((cat) => (
+                  <button key={cat} type="button" onClick={() => { setSelectedCat(cat); setCatOpen(false); }}>{cat}</button>
                 ))}
               </div>
             )}
           </div>
+          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="SEARCH" aria-label="Search products" />
+          <button type="submit" className="en-search-btn" aria-label="Search"><Search size={18} /></button>
+        </form>
 
-          <Link to="/wishlist" className="sf-icon-action hide-mobile" aria-label="Wishlist">
-            <Heart size={19} />
-            {state.wishlist.length > 0 && <span className="sf-count">{state.wishlist.length}</span>}
+        <div className="en-actions">
+          <Link to="/account" className="en-action hide-mobile" aria-label="My account">
+            <User size={22} />
+            <span className="en-action-text"><small>Login / Register</small><b>My Account</b></span>
           </Link>
-          <Link to="/account" className="sf-icon-action hide-mobile" aria-label="Account">
-            <UserRound size={19} />
+          <Link to="/compare" className="en-action" aria-label="Compare">
+            <span className="en-action-icon"><GitCompareArrows size={20} />{state.compare.length > 0 && <i>{state.compare.length}</i>}</span>
           </Link>
-          <button className="sf-cart-button" onClick={() => setCartOpen(true)}>
-            <ShoppingBag size={18} />
-            <span className="hide-mobile">Cart</span>
-            {cartCount > 0 && <span className="sf-cart-total">{money(total)}</span>}
-            {cartCount > 0 && <span className="sf-count">{cartCount}</span>}
+          <Link to="/wishlist" className="en-action" aria-label="Wishlist">
+            <span className="en-action-icon"><Heart size={20} />{state.wishlist.length > 0 && <i>{state.wishlist.length}</i>}</span>
+          </Link>
+          <button className="en-action en-cart-btn" onClick={() => setCartOpen(true)} aria-label="Cart">
+            <span className="en-action-icon"><ShoppingBag size={20} />{count > 0 && <i>{count}</i>}</span>
+            <span className="en-action-text hide-mobile"><small>Shopping Cart</small><b>{money(total)}</b></span>
           </button>
         </div>
       </div>
 
+      <nav className="en-nav hide-mobile">
+        <div className="container en-nav-inner">
+          {NAV.map((item) => (
+            <NavLink key={item.to} to={item.to} end={item.to === '/'} className={({ isActive }) => `en-nav-link${isActive ? ' active' : ''}`}>
+              {item.label}
+            </NavLink>
+          ))}
+        </div>
+      </nav>
+
       {mobileMenuOpen && (
-        <button className="sf-mobile-backdrop" onClick={() => setMobileMenuOpen(false)} aria-label="Close menu" />
+        <div className="en-mobile-menu">
+          <div className="en-mobile-menu-head">
+            <span className="en-brand-text"><b>ELITE</b> NON-VEG</span>
+            <button className="icon-btn" onClick={() => setMobileMenuOpen(false)} aria-label="Close menu"><X size={20} /></button>
+          </div>
+          <form className="en-mobile-search" onSubmit={submitSearch}>
+            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search products..." />
+            <button type="submit"><Search size={18} /></button>
+          </form>
+          <div className="en-mobile-links">
+            {NAV.map((item) => (
+              <NavLink key={item.to} to={item.to} end={item.to === '/'} onClick={() => setMobileMenuOpen(false)}>{item.label}</NavLink>
+            ))}
+            <NavLink to="/wishlist" onClick={() => setMobileMenuOpen(false)}>WISHLIST ({state.wishlist.length})</NavLink>
+            <NavLink to="/compare" onClick={() => setMobileMenuOpen(false)}>COMPARE ({state.compare.length})</NavLink>
+            <NavLink to="/account" onClick={() => setMobileMenuOpen(false)}>LOGIN / REGISTER</NavLink>
+            <NavLink to="/orders" onClick={() => setMobileMenuOpen(false)}>MY ORDERS</NavLink>
+            <NavLink to="/admin" onClick={() => setMobileMenuOpen(false)}>ADMIN</NavLink>
+          </div>
+        </div>
       )}
     </header>
   );

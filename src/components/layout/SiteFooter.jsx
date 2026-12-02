@@ -1,79 +1,66 @@
 import { Link } from 'react-router-dom';
-import { Facebook, Instagram, Mail, MapPin, Phone, ShieldCheck } from 'lucide-react';
-
-const COLUMNS = [
-  {
-    title: 'Shop',
-    links: [
-      ['All products', '/shop'],
-      ['Chicken', '/shop?category=chicken'],
-      ['Mutton', '/shop?category=mutton'],
-      ['Fish & seafood', '/shop?category=fish'],
-      ['Pickles', '/shop?category=pickles'],
-    ],
-  },
-  {
-    title: 'Company',
-    links: [
-      ['Our standards', '/about'],
-      ['Membership', '/membership'],
-      ['Track an order', '/orders'],
-      ['Become a rider', '/rider-join'],
-      ['Operations admin', '/admin'],
-    ],
-  },
-];
+import { Facebook, Instagram, Mail, MapPin, Phone, Youtube } from 'lucide-react';
 
 export default function SiteFooter() {
   return (
-    <footer className="sf-footer">
-      <div className="container sf-footer-grid">
-        <div>
-          <Link to="/" className="sf-brand sf-brand-footer">
-            <span className="sf-brand-mark">EN</span>
-            <span>
-              <b>ELITE</b> NONVEG
-              <small>Fresh from the source</small>
-            </span>
+    <footer className="en-footer">
+      <div className="container en-footer-grid">
+        <div className="en-footer-brand-col">
+          <Link to="/" className="en-brand en-brand-footer">
+            <span className="en-brand-icon">EN</span>
+            <span className="en-brand-text"><b>ELITE</b><span>NON-VEG</span></span>
           </Link>
-          <p className="muted" style={{ marginTop: 16, maxWidth: 330 }}>
-            Hyderabad's neighbourhood store for fresh meat, seafood and ready-to-cook meals — cleaned,
-            cut and delivered with care.
-          </p>
-          <div className="sf-footer-contact">
-            <span><Phone size={14} /> 1800 123 4567</span>
-            <span><Mail size={14} /> hello@elitenonveg.com</span>
-            <span><MapPin size={14} /> Madhapur, Hyderabad · 500081</span>
+          <p>Elite Non-Veg is one of best online market in providing fresh fish, chicken, mutton, crabs, Prawns etc, at reasonable market price. All our non-veg products are hygienic at higher standards.</p>
+          <div className="en-footer-socials">
+            <a href="https://facebook.com" aria-label="Facebook" target="_blank" rel="noreferrer"><Facebook size={16} /></a>
+            <a href="https://youtube.com" aria-label="Youtube" target="_blank" rel="noreferrer"><Youtube size={16} /></a>
+            <a href="https://instagram.com" aria-label="Instagram" target="_blank" rel="noreferrer"><Instagram size={16} /></a>
           </div>
         </div>
 
-        {COLUMNS.map((column) => (
-          <div key={column.title}>
-            <h4>{column.title}</h4>
-            <ul className="sf-footer-links">
-              {column.links.map(([label, to]) => (
-                <li key={label}><Link to={to}>{label}</Link></li>
-              ))}
-            </ul>
-          </div>
-        ))}
+        <div>
+          <h4>CONTACT INFO</h4>
+          <ul className="en-footer-list">
+            <li><MapPin size={14} /> <span><b>REGISTERED OFFICE</b><br />Kandikal Bhoiguda Hyderabad.</span></li>
+            <li><Phone size={14} /> <span><a href="tel:8886522260">8886522260</a><br /><a href="tel:9010662089">9010662089</a></span></li>
+            <li><Mail size={14} /> <a href="mailto:contact@elitenonveg.com">contact@elitenonveg.com</a></li>
+          </ul>
+        </div>
 
         <div>
-          <h4>Trust & quality</h4>
-          <div className="sf-footer-trust">
-            <span><ShieldCheck size={16} /> FSSAI compliant kitchen</span>
-            <span><ShieldCheck size={16} /> Food-grade packaging</span>
-            <span><ShieldCheck size={16} /> Cold-chain delivery</span>
-          </div>
-          <div className="sf-socials">
-            <a href="https://instagram.com" target="_blank" rel="noreferrer" aria-label="Instagram"><Instagram size={17} /></a>
-            <a href="https://facebook.com" target="_blank" rel="noreferrer" aria-label="Facebook"><Facebook size={17} /></a>
-          </div>
+          <h4>INFORMATION</h4>
+          <ul className="en-footer-links">
+            <li><Link to="/about">About us</Link></li>
+            <li><Link to="/contact-us">Contact us</Link></li>
+            <li><Link to="/about">Privacy Policy</Link></li>
+            <li><Link to="/about">Refund Policy</Link></li>
+            <li><Link to="/about">Terms & Conditions</Link></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4>QUICK LINKS</h4>
+          <ul className="en-footer-links">
+            <li><Link to="/account">My account</Link></li>
+            <li><Link to="/cart">Cart</Link></li>
+            <li><Link to="/checkout">Checkout</Link></li>
+            <li><Link to="/account">My wallet</Link></li>
+            <li><Link to="/membership">Membership Plan</Link></li>
+            <li><Link to="/compare">Compare</Link></li>
+            <li><Link to="/wishlist">Wishlist</Link></li>
+          </ul>
         </div>
       </div>
-      <div className="container sf-footer-bottom">
-        <span>© {new Date().getFullYear()} Elite Nonveg. Interactive prototype — no live payments.</span>
-        <span>Privacy policy · Terms of service · Refund policy</span>
+
+      <div className="en-footer-bottom">
+        <div className="container en-footer-bottom-inner">
+          <span>Copyright {new Date().getFullYear()} © elitenonveg.com. All rights reserved.</span>
+          <div className="en-footer-bottom-icons">
+            <a href="https://facebook.com" aria-label="Facebook" target="_blank" rel="noreferrer"><Facebook size={15} /></a>
+            <a href="https://youtube.com" aria-label="Youtube" target="_blank" rel="noreferrer"><Youtube size={15} /></a>
+            <a href="https://instagram.com" aria-label="Instagram" target="_blank" rel="noreferrer"><Instagram size={15} /></a>
+          </div>
+        </div>
       </div>
     </footer>
   );

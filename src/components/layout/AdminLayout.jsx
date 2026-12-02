@@ -45,6 +45,8 @@ const MENU = [
       { label: 'All Products', to: '/admin/products' },
       { label: 'Categories & Cutting', to: '/admin/categories' },
       { label: 'Inventory & Stock', to: '/admin/inventory' },
+      { label: 'Suppliers & Vendors', to: '/admin/vendors' },
+      { label: 'Purchase Orders', to: '/admin/purchases' },
     ],
   },
   {
@@ -77,6 +79,14 @@ const MENU = [
     ],
   },
   {
+    group: 'Finance',
+    icon: Settings,
+    items: [
+      { label: 'Expenses & Payouts', to: '/admin/expenses' },
+      { label: 'Invoices & Tax', to: '/admin/invoices' },
+    ],
+  },
+  {
     group: 'Administration',
     icon: Settings,
     items: [
@@ -92,8 +102,8 @@ const ROLE_ACCESS = {
   Operations: [
     'Dashboard', 'Analytics & Reports', 'AI Demand Forecast',
     'Order Board', 'POS & Label Print', 'Fish Pre-Bookings',
-    'All Products', 'Categories & Cutting', 'Inventory & Stock',
-    'Riders & KYC', 'Quality & Hygiene', 'Security & Compliance', 'Delivery & Payments',
+    'All Products', 'Categories & Cutting', 'Inventory & Stock', 'Suppliers & Vendors', 'Purchase Orders',
+    'Riders & KYC', 'Quality & Hygiene', 'Expenses & Payouts', 'Invoices & Tax', 'Security & Compliance', 'Delivery & Payments',
   ],
   Growth: [
     'Dashboard', 'Analytics & Reports', 'AI Demand Forecast',

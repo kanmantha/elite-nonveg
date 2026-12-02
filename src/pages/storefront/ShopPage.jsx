@@ -1,134 +1,116 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import { ImagePlus, Mic, SlidersHorizontal, Sparkles, X } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { ChevronDown, LayoutGrid, List, SlidersHorizontal } from 'lucide-react';
 import ProductCard from '../../components/storefront/ProductCard';
-import ProductFilters, { EMPTY_FILTERS } from '../../components/storefront/ProductFilters';
-import { CATEGORIES } from '../../data/categories';
 import { useStore } from '../../app/StoreContext';
-import { useToast } from '../../app/ToastContext';
+
+const SORTS = [
+  { value: 'popular', label: 'Default sorting' },
+  { value: 'rating', label: 'Sort by average rating' },
+  { value: 'new', label: 'Sort by latest' },
+  { value: 'price-asc', label: 'Sort by price: low to high' },
+  { value: 'price-desc', label: 'Sort by price: high to low' },
+];
+
+const CAT_SLUGS = {
+  chicken: 'Chicken', mutton: 'Mutton', fish: 'Fish', seafood: 'Sea Food', 'sea-food': 'Sea Food',
+  'fresh-water': 'Fresh Water', prawns: 'Prawns', crabs: 'Crabs', eggs: 'Eggs',
+  'ready-to-cook': 'Ready to cook', 'bulk-business-orders': 'Bulk Business Orders',
+};
 
 export default function ShopPage() {
   const { state } = useStore();
-  const notify = useToast();
   const [params, setParams] = useSearchParams();
-  const [filters, setFilters] = useState(EMPTY_FILTERS);
-  const [voiceActive, setVoiceActive] = useState(false);
-  const [imageChip, setImageChip] = useState('');
-  const [showMobileFilters, setShowMobileFilters] = useState(false);
-  const imageRef = useRef(null);
+  const [sort, setSort] = useState('popular');
+  const [maxPrice, setMaxPrice] = useState(2000);
+  const [view, setView] = useState('grid');
+  const [showFilters, setShowFilters] = useState(false);
 
-  useEffect(() => {
-    const category = params.get('category') || '';
-    setFilters((current) => ({ ...current, category }));
-  }, [params]);
+  const q = (params.get('q') || '').toLowerCase();
+  const catParam = (params.get('category') || '').toLowerCase();
+  const activeCat = CAT_SLUGS[catParam] || (catParam ? catParam : '');
 
-  const query = params.get('q') || '';
-  const categoryName = CATEGORIES.find((category) => category.id === filters.category)?.name;
+  useEffect(() => { window.scrollTo(0, 0); }, [catParam, q]);
+
+  const categories = useMemo(() => {
+    const counts = {};
+    state.products.forEach((p) => { counts[p.category] = (counts[p.category] || 0) + 1; });
+    return Object.entries(counts).sort((a, b) => a[0].localeCompare(b[0]));
+  }, [state.products]);
 
   const products = useMemo(() => {
-    let list = state.products.filter((product) => {
-      const text = `${product.name} ${product.category} ${product.subcategory} ${product.sku}`.toLowerCase();
-      return (
-        (!query || text.includes(query.toLowerCase())) &&
-        (!categoryName || product.category === categoryName) &&
-        product.price <= filters.maxPrice &&
-        (!filters.cut || product.cutting.some((item) => item.name === filters.cut)) &&
-        (filters.prebook !== 'prebook' || product.prebook) &&
-        (filters.prebook !== 'same-day' || !product.prebook)
-      );
+    let list = state.products.filter((p) => {
+      const text = `${p.name} ${p.category} ${p.subcategory} ${p.sku}`.toLowerCase();
+      const catOk = !activeCat || p.category.toLowerCase() === activeCat.toLowerCase() || (activeCat === 'Fish' && ['Fresh Water', 'Sea Food', 'Prawns', 'Crabs'].includes(p.category));
+      return (!q || text.includes(q)) && catOk && p.price <= maxPrice;
     });
-
-    switch (filters.sort) {
-      case 'price-asc': list = [...list].sort((a, b) => a.price - b.price); break;
-      case 'price-desc': list = [...list].sort((a, b) => b.price - a.price); break;
-      case 'rating': list = [...list].sort((a, b) => b.rating - a.rating); break;
-      case 'new': list = [...list].reverse(); break;
-      default: list = [...list].sort((a, b) => b.reviews - a.reviews);
-    }
+    if (sort === 'price-asc') list.sort((a, b) => a.price - b.price);
+    else if (sort === 'price-desc') list.sort((a, b) => b.price - a.price);
+    else if (sort === 'rating') list.sort((a, b) => b.rating - a.rating);
+    else if (sort === 'new') list = [...list].reverse();
+    else list.sort((a, b) => b.reviews - a.reviews);
     return list;
-  }, [state.products, query, categoryName, filters]);
+  }, [state.products, q, activeCat, maxPrice, sort]);
 
-  const startVoiceSearch = () => {
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SpeechRecognition) return notify('Voice search is not supported in this browser');
-    const recognition = new SpeechRecognition();
-    recognition.lang = 'en-IN';
-    recognition.onstart = () => setVoiceActive(true);
-    recognition.onend = () => setVoiceActive(false);
-    recognition.onresult = (event) => {
-      const spoken = event.results[0][0].transcript;
-      setParams({ q: spoken });
-      notify(`Searching for “${spoken}”`);
-    };
-    recognition.start();
-  };
-
-  const handleImage = (event) => {
-    const file = event.target.files?.[0];
-    if (!file) return;
-    setImageChip(file.name);
-    setParams({ category: 'seafood' });
-    notify('Visual search preview: showing similar seafood picks');
+  const setCat = (name) => {
+    const next = new URLSearchParams(params);
+    if (!name) next.delete('category'); else next.set('category', name.toLowerCase().replace(/ /g, '-'));
+    setParams(next);
   };
 
   return (
-    <div className="sf-shop-page">
-      <div className="sf-shop-hero">
+    <div className="en-shop-page">
+      <div className="sf-page-banner">
         <div className="container">
-          <div className="eyebrow">The fresh marketplace</div>
-          <h1>Shop fresh, cut your way</h1>
-          <p>Browse {state.products.length} products across chicken, mutton, fish, seafood, ready-to-cook meals and pickles.</p>
-          <div className="sf-shop-tools">
-            <label className="sf-shop-search">
-              <Sparkles size={16} />
-              <input
-                value={query}
-                onChange={(event) => setParams(event.target.value ? { q: event.target.value } : {})}
-                placeholder="Try ‘boneless chicken’ or ‘prawn pickle’"
-              />
-              {query && <button onClick={() => setParams({ category: filters.category })} aria-label="Clear search"><X size={15} /></button>}
-            </label>
-            <button className={`btn btn-outline btn-sm${voiceActive ? ' is-listening' : ''}`} onClick={startVoiceSearch}>
-              <Mic size={15} /> {voiceActive ? 'Listening…' : 'Voice search'}
-            </button>
-            <button className="btn btn-outline btn-sm" onClick={() => imageRef.current?.click()}>
-              <ImagePlus size={15} /> Image search
-            </button>
-            <input ref={imageRef} type="file" accept="image/*" hidden onChange={handleImage} />
-            <button className="btn btn-outline btn-sm only-mobile" onClick={() => setShowMobileFilters(!showMobileFilters)}>
-              <SlidersHorizontal size={15} /> Filters
-            </button>
-          </div>
-          {imageChip && (
-            <div className="sf-image-chip"><ImagePlus size={13} /> Visual match: {imageChip} <button onClick={() => setImageChip('')}><X size={13} /></button></div>
-          )}
+          <div className="sf-breadcrumbs"><Link to="/">Home</Link> / <span>{activeCat || 'Shop'}</span></div>
+          <h1>{activeCat || 'Shop'}</h1>
+          <p>Fresh, hygienic non-veg products cleaned and packed on order.</p>
         </div>
       </div>
 
       <div className="container sf-shop-layout">
-        <div className={showMobileFilters ? 'is-visible' : ''}>
-          <ProductFilters filters={filters} onChange={setFilters} resultCount={products.length} />
-        </div>
+        <aside className={`sf-filters ${showFilters ? 'is-open' : ''}`}>
+          <div className="sf-filter-block">
+            <label>Product Categories</label>
+            <ul className="en-cat-list">
+              <li><button className={!activeCat ? 'active' : ''} onClick={() => setCat('')}>All Products <span>{state.products.length}</span></button></li>
+              {categories.map(([name, count]) => (
+                <li key={name}><button className={activeCat.toLowerCase() === name.toLowerCase() ? 'active' : ''} onClick={() => setCat(name)}>{name} <span>{count}</span></button></li>
+              ))}
+            </ul>
+          </div>
+          <div className="sf-filter-block">
+            <label>Filter by price</label>
+            <input type="range" min="50" max="2000" step="50" value={maxPrice} onChange={(e) => setMaxPrice(Number(e.target.value))} style={{ width: '100%' }} />
+            <div className="row-between" style={{ fontSize: 13, color: '#666', marginTop: 8 }}><span>Up to</span><b>₹{maxPrice}</b></div>
+          </div>
+          <div className="sf-filter-block">
+            <label>Stock status</label>
+            <div className="subtle">All products shown. Out-of-stock items are marked on cards.</div>
+          </div>
+        </aside>
+
         <div className="sf-shop-results">
-          <div className="row-between wrap" style={{ marginBottom: 18 }}>
-            <div>
-              <h2 className="panel-title">{categoryName || (query ? `Results for “${query}”` : 'All products')}</h2>
-              <span className="subtle">Showing {products.length} items · prices inclusive of all taxes</span>
+          <div className="en-shop-toolbar">
+            <div className="subtle">Showing {products.length} results{q ? ` for “${q}”` : ''}</div>
+            <div className="row" style={{ gap: 10 }}>
+              <button className="btn btn-outline btn-sm only-mobile" onClick={() => setShowFilters(!showFilters)}><SlidersHorizontal size={14} /> Filters</button>
+              <select className="select" value={sort} onChange={(e) => setSort(e.target.value)} style={{ width: 220 }}>
+                {SORTS.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
+              </select>
+              <div className="en-view-toggle hide-mobile">
+                <button className={view === 'grid' ? 'active' : ''} onClick={() => setView('grid')} aria-label="Grid"><LayoutGrid size={16} /></button>
+                <button className={view === 'list' ? 'active' : ''} onClick={() => setView('list')} aria-label="List"><List size={16} /></button>
+              </div>
             </div>
-            <div className="sf-reco-chip"><Sparkles size={14} /> AI-ranked for freshness and popularity</div>
           </div>
 
-          {products.length > 0 ? (
-            <div className="sf-product-grid sf-product-grid-shop">
-              {products.map((product) => <ProductCard key={product.id} product={product} />)}
+          {products.length ? (
+            <div className={view === 'grid' ? 'sf-product-grid sf-product-grid-shop' : 'en-product-list'}>
+              {products.map((p) => <ProductCard key={p.id} product={p} />)}
             </div>
           ) : (
-            <div className="empty">
-              <Sparkles size={26} />
-              <b>No matching products</b>
-              <p className="muted">Try widening your price range or clearing a filter.</p>
-              <button className="btn btn-outline btn-sm" onClick={() => { setFilters(EMPTY_FILTERS); setParams({}); }}>Clear all filters</button>
-            </div>
+            <div className="empty"><b>No products found</b><p className="muted">Try a different category or price range.</p><button className="btn btn-outline btn-sm" onClick={() => { setParams({}); setMaxPrice(2000); }}>Clear filters</button></div>
           )}
         </div>
       </div>

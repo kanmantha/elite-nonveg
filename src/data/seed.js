@@ -122,6 +122,28 @@ export const SEED_STATE = {
     { id: 3, category: 'Mutton', demand: 'Steady', expected: 46, confidence: 78, note: 'Weekend curry-cut demand is stable', suggested: 'Maintain current par level' },
     { id: 4, category: 'Pickles & RTC', demand: 'Rising', expected: 52, confidence: 81, note: 'Bundle offers lift add-on purchases', suggested: 'Pair with biryani packs at checkout' },
   ],
+  suppliers: [
+    { id: 1, name: 'Coastal Catch Traders', contact: 'Ravi', phone: '9848001111', category: 'Sea Food', gst: '36AAAAA0000A1Z5', terms: 'Net 7', status: 'Active' },
+    { id: 2, name: 'Deccan Poultry Farms', contact: 'Suresh', phone: '9848002222', category: 'Chicken', gst: '36BBBBB0000B1Z5', terms: 'Net 3', status: 'Active' },
+    { id: 3, name: 'Mutton Source LLP', contact: 'Imran', phone: '9848003333', category: 'Mutton', gst: '36CCCCC0000C1Z5', terms: 'COD', status: 'Active' },
+  ],
+  purchaseOrders: [
+    { id: 'PO-1001', supplier: 'Deccan Poultry Farms', date: '2026-12-01', expected: '2026-12-02', items: 'Chicken whole · 50 kg', total: 22500, status: 'Received', paid: 22500 },
+    { id: 'PO-1002', supplier: 'Coastal Catch Traders', date: '2026-12-01', expected: '2026-12-02', items: 'Vanjaram · 20 kg', total: 34000, status: 'Ordered', paid: 0 },
+  ],
+  expenses: [
+    { id: 1, date: '2026-12-01', category: 'Packaging', vendor: 'PackPro', amount: 3200, mode: 'UPI', note: 'Insulated boxes', status: 'Paid' },
+    { id: 2, date: '2026-12-01', category: 'Fuel', vendor: 'HP Petrol', amount: 1800, mode: 'Card', note: 'Delivery bikes', status: 'Paid' },
+    { id: 3, date: '2026-11-30', category: 'Rent', vendor: 'Warehouse', amount: 25000, mode: 'Bank', note: 'Monthly rent', status: 'Paid' },
+  ],
+  invoices: [
+    { id: 'INV-1001', orderId: 'EN1001', customer: 'Ravi Kumar', date: '2026-12-01', subtotal: 298, tax: 0, total: 298, status: 'Paid' },
+    { id: 'INV-1002', orderId: 'EN1002', customer: 'Sana Ali', date: '2026-12-01', subtotal: 1358, tax: 0, total: 1358, status: 'Due' },
+  ],
+  inventoryLedger: [
+    { id: 1, date: '2026-12-01', product: 'Chicken Biryani Cuts', type: 'Sale', qty: -2, ref: 'EN1001', by: 'System' },
+    { id: 2, date: '2026-12-01', product: 'Chicken Biryani Cuts', type: 'Purchase', qty: 20, ref: 'PO-1001', by: 'Owner' },
+  ],
   pincodes: DELIVERY_ZONES,
   riders: [
     { id: 1, name: 'Ramesh K.', phone: '9000000011', vehicle: 'Bike · TS09 AB 1234', city: 'Hyderabad', status: 'On shift', orders: 12, rating: 4.9, kyc: 'Verified' },

@@ -1,5 +1,4 @@
 import { Filter, RotateCcw } from 'lucide-react';
-import { CATEGORIES } from '../../data/categories';
 import { money } from '../../utils/format';
 
 export const EMPTY_FILTERS = {
@@ -24,8 +23,8 @@ export default function ProductFilters({ filters, onChange, resultCount }) {
         <label>Category</label>
         <select className="select" value={filters.category} onChange={(event) => set({ category: event.target.value })}>
           <option value="">All categories</option>
-          {CATEGORIES.map((category) => (
-            <option key={category.id} value={category.id}>{category.name}</option>
+          {['Chicken','Mutton','Fish','Fresh Water','Sea Food','Prawns','Crabs','Eggs','Ready to cook','Bulk Business Orders'].map((name) => (
+            <option key={name} value={name}>{name}</option>
           ))}
         </select>
       </div>

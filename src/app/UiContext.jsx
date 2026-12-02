@@ -8,6 +8,7 @@ export function UiProvider({ children }) {
   const [assistantOpen, setAssistantOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [quickViewId, setQuickViewId] = useState(null);
 
   const value = useMemo(
     () => ({
@@ -19,8 +20,10 @@ export function UiProvider({ children }) {
       setNotificationsOpen,
       mobileMenuOpen,
       setMobileMenuOpen,
+      quickViewId,
+      setQuickViewId,
     }),
-    [cartOpen, assistantOpen, notificationsOpen, mobileMenuOpen],
+    [cartOpen, assistantOpen, notificationsOpen, mobileMenuOpen, quickViewId],
   );
 
   return <UiContext.Provider value={value}>{children}</UiContext.Provider>;

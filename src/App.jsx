@@ -5,6 +5,7 @@ import SiteHeader from './components/layout/SiteHeader';
 import SiteFooter from './components/layout/SiteFooter';
 import CartDrawer from './components/layout/CartDrawer';
 import AiAssistant from './components/layout/AiAssistant';
+import QuickViewModal from './components/storefront/QuickViewModal';
 import AdminLayout from './components/layout/AdminLayout';
 import RiderLayout from './components/layout/RiderLayout';
 
@@ -20,6 +21,9 @@ import WishlistPage from './pages/storefront/WishlistPage';
 import MembershipPage from './pages/storefront/MembershipPage';
 import RiderJoinPage from './pages/storefront/RiderJoinPage';
 import AboutPage from './pages/storefront/AboutPage';
+import ComparePage from './pages/storefront/ComparePage';
+import ContactPage from './pages/storefront/ContactPage';
+import LostPasswordPage from './pages/storefront/LostPasswordPage';
 import NotFoundPage from './pages/storefront/NotFoundPage';
 
 import AdminDashboardPage from './pages/admin/AdminDashboardPage';
@@ -40,6 +44,10 @@ import AdminMembershipPage from './pages/admin/AdminMembershipPage';
 import AdminQualityPage from './pages/admin/AdminQualityPage';
 import AdminSecurityPage from './pages/admin/AdminSecurityPage';
 import AdminForecastPage from './pages/admin/AdminForecastPage';
+import AdminVendorsPage from './pages/admin/AdminVendorsPage';
+import AdminPurchasesPage from './pages/admin/AdminPurchasesPage';
+import AdminExpensesPage from './pages/admin/AdminExpensesPage';
+import AdminInvoicesPage from './pages/admin/AdminInvoicesPage';
 
 import RiderOrdersPage from './pages/rider/RiderOrdersPage';
 import RiderPerformancePage from './pages/rider/RiderPerformancePage';
@@ -62,6 +70,7 @@ function StorefrontLayout() {
       </main>
       <SiteFooter />
       <CartDrawer />
+      <QuickViewModal />
       <AiAssistant />
       <button className="sf-scroll-top" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} aria-label="Scroll to top">
         <ArrowUp size={17} />
@@ -84,10 +93,15 @@ export default function App() {
           <Route path="orders" element={<OrdersPage />} />
           <Route path="orders/:id" element={<OrderDetailPage />} />
           <Route path="account" element={<AccountPage />} />
+          <Route path="my-account" element={<AccountPage />} />
+          <Route path="my-account/lost-password" element={<LostPasswordPage />} />
           <Route path="wishlist" element={<WishlistPage />} />
+          <Route path="compare" element={<ComparePage />} />
           <Route path="membership" element={<MembershipPage />} />
           <Route path="rider-join" element={<RiderJoinPage />} />
           <Route path="about" element={<AboutPage />} />
+          <Route path="contact-us" element={<ContactPage />} />
+          <Route path="contact" element={<ContactPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
 
@@ -102,6 +116,10 @@ export default function App() {
           <Route path="analytics" element={<AdminAnalyticsPage />} />
           <Route path="forecast" element={<AdminForecastPage />} />
           <Route path="inventory" element={<AdminInventoryPage />} />
+          <Route path="vendors" element={<AdminVendorsPage />} />
+          <Route path="purchases" element={<AdminPurchasesPage />} />
+          <Route path="expenses" element={<AdminExpensesPage />} />
+          <Route path="invoices" element={<AdminInvoicesPage />} />
           <Route path="riders" element={<AdminRidersPage />} />
           <Route path="support" element={<AdminSupportPage />} />
           <Route path="bulk-orders" element={<AdminBulkOrdersPage />} />

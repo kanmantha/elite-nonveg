@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useMemo, useReducer } from 'react
 import { SEED_NOTIFICATIONS, SEED_STATE, SEED_USER } from '../data/seed';
 import { cartKey } from '../utils/pricing';
 
-const STORAGE_KEY = 'elite_nonveg_react_v1';
+const STORAGE_KEY = 'elite_nonveg_react_v2';
 
 const DEFAULT_ADDRESSES = [
   {
@@ -22,6 +22,7 @@ function buildInitialState() {
     ...structuredClone(SEED_STATE),
     cart: [],
     wishlist: [],
+    compare: [],
     recentlyViewed: [],
     user: { ...SEED_USER },
     addresses: structuredClone(DEFAULT_ADDRESSES),
@@ -42,6 +43,7 @@ function loadState() {
       ...stored,
       settings: { ...base.settings, ...stored.settings },
       user: { ...base.user, ...stored.user },
+      compare: stored.compare || [],
     };
   } catch {
     return buildInitialState();
@@ -91,6 +93,17 @@ function reducer(state, action) {
           ? state.wishlist.filter((id) => id !== action.id)
           : [...state.wishlist, action.id],
       };
+
+    case 'TOGGLE_COMPARE':
+      return {
+        ...state,
+        compare: state.compare.includes(action.id)
+          ? state.compare.filter((id) => id !== action.id)
+          : state.compare.length >= 4 ? state.compare : [...state.compare, action.id],
+      };
+
+    case 'CLEAR_COMPARE':
+      return { ...state, compare: [] };
 
     case 'VIEW_PRODUCT':
       return {
