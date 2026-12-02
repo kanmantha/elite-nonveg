@@ -1,4 +1,19 @@
-services:
+﻿services:
+  - type: web
+    name: elite-nonveg-api
+    runtime: node
+    rootDir: server
+    buildCommand: npm install
+    startCommand: npm run migrate && npm run seed && npm start
+    envVars:
+      - key: NODE_VERSION
+        value: 20
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DATABASE_PATH
+        value: ./data/elite-nonveg.db
+      - key: CORS_ORIGIN
+        value: https://elite-nonveg.onrender.com
   - type: web
     name: elite-nonveg
     runtime: static
@@ -7,3 +22,5 @@ services:
     envVars:
       - key: NODE_VERSION
         value: 20
+      - key: VITE_API_URL
+        value: https://elite-nonveg-api.onrender.com/api

@@ -141,3 +141,48 @@ State shapes in `src/data/seed.js` are intentionally close to API responses. Rep
 - Real OTP/SMS/email provider with rate limits
 - Object storage for product media and regular backups
 - FSSAI and local compliance review before going live
+# Production ERP completion (added)
+
+This repo now includes a **production-oriented ERP foundation** in addition to the demo frontend:
+
+## Added backend (`/server`)
+- Node/Express API + SQLite (WAL) for persistent DB.
+- JWT password login + OTP request/verify endpoints.
+- Server-side RBAC middleware (`Owner`, `Operations`, `Growth`, `Customer`).
+- Persistent immutable-style audit log table (`audit_logs`, append-only usage).
+- ERP collections API (`/api/erp/*`) for products/orders/customers/stock/finance entities.
+- Accounting entries + P&L endpoint (`/api/accounting/*`).
+- Approvals/workflow endpoint (`/api/approvals/*`).
+- Integration endpoints with mock fallback: Razorpay order/verify/webhook, WhatsApp, SMS, Email (SMTP).
+
+## Environment
+- Frontend: copy `.env.example` to `.env`, set `VITE_API_URL=http://localhost:4000/api`
+- Backend: copy `server/.env.example` to `server/.env`, set `JWT_SECRET`, SMTP/Razorpay/WhatsApp/SMS credentials.
+
+## Run backend
+```bash
+cd server
+npm install
+npm run migrate
+npm run seed
+npm run dev
+```
+Default owner: `owner@elitenonveg.com` / `Admin@123`
+
+## Run frontend
+```bash
+npm install
+npm run dev
+```
+
+## Production hardening checklist (must-do before go-live)
+- Move SQLite to managed Postgres/MySQL; add migrations and backups.
+- Replace demo OTP/static code with real SMS provider and rate limits.
+- Use real Razorpay keys + webhook signature validation in secure env.
+- Configure WhatsApp Cloud API / SMS / SMTP credentials.
+- Put API behind HTTPS, reverse proxy, CORS allowlist, secrets manager.
+- Add server-side validation for every collection schema (Zod), pagination, and optimistic concurrency/version checks.
+- Add immutable audit storage policy (DB append-only role/WORM backups).
+- Add approval enforcement in business flows (refunds, credit notes, stock adjustments, payouts).
+- Add GST/tax engine rules per item/category/state and accounting ledger postings for every transaction.
+- Add monitoring, error tracking, centralized logs, and automated tests/CI.

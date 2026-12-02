@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useReducer } from 'react';
 import { SEED_NOTIFICATIONS, SEED_STATE, SEED_USER } from '../data/seed';
 import { cartKey } from '../utils/pricing';
+import { API_URL, api, setToken } from './api';
 
 const STORAGE_KEY = 'elite_nonveg_react_v4';
 
@@ -248,6 +249,9 @@ function reducer(state, action) {
     case 'SET_ACTIVE_RIDER':
       return { ...state, activeRider: action.rider };
 
+    case 'HYDRATE_REMOTE':
+      return { ...state, ...action.payload, settings: { ...state.settings, ...(action.payload.settings || {}) } };
+
     case 'RESET':
       return buildInitialState();
 
@@ -262,14 +266,41 @@ export function StoreProvider({ children }) {
   const [state, dispatch] = useReducer(reducer, undefined, loadState);
 
   useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch {
-      // Browser storage can be full after image uploads; the app still works in memory.
-    }
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
   }, [state]);
 
-  const value = useMemo(() => ({ state, dispatch }), [state]);
+  useEffect(() => {
+    if (!API_URL) return;
+    (async () => {
+      try {
+        const data = await api('/erp/state');
+        dispatch({ type: 'HYDRATE_REMOTE', payload: data });
+      } catch (e) {
+        console.warn('Remote ERP state not loaded', e.message);
+      }
+    })();
+  }, []);
+
+  const enhancedDispatch = useMemo(() => {
+    if (!API_URL) return dispatch;
+    return (action) => {
+      dispatch(action);
+      // Best-effort sync for collection mutations; keeps local-first UX.
+      if (action.type === 'UPSERT' && action.collection) {
+        api(`/erp/collection/${action.collection}`, { method: 'POST', body: action.item }).catch(console.warn);
+      }
+      if (action.type === 'DELETE' && action.collection) {
+        api(`/erp/collection/${action.collection}/${action.id}`, { method: 'DELETE' }).catch(console.warn);
+      }
+      if (action.type === 'SET_SETTINGS') {
+        api('/erp/settings', { method: 'PUT', body: action.patch }).catch(console.warn);
+      }
+      if (action.type === 'LOGIN' && action.token) setToken(action.token);
+      if (action.type === 'LOGOUT') setToken(null);
+    };
+  }, [dispatch]);
+
+  const value = useMemo(() => ({ state, dispatch: enhancedDispatch, apiEnabled: !!API_URL }), [state, enhancedDispatch]);
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
 }
 
