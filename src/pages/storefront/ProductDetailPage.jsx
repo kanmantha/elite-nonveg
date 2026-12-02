@@ -131,7 +131,10 @@ export default function ProductDetailPage() {
 
           {product.cutting.length > 0 && (
             <div className="sf-option-group">
-              <label>Cutting style <span className="subtle">· prepared by our butchers</span></label>
+              <div className="row-between" style={{ marginBottom: 10 }}>
+                <label style={{ margin: 0 }}>Cutting style <span className="subtle">· prepared by our butchers</span></label>
+                {cutting && <button type="button" className="sf-link-button" onClick={() => setCutting('')}>Clear</button>}
+              </div>
               <div className="sf-option-row">
                 {product.cutting.map((option) => (
                   <button
