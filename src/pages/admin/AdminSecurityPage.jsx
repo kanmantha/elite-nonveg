@@ -72,7 +72,7 @@ export default function AdminSecurityPage() {
               <li><ShieldCheck size={16} /> Move state to a secured Node/MongoDB API</li>
               <li><ShieldCheck size={16} /> Verify Razorpay webhooks and refund flows</li>
               <li><ShieldCheck size={16} /> Add rate limits to OTP and login endpoints</li>
-              <li><ShieldCheck size={16} /> Enable encrypted backups and audit logs</li>
+              <li><ShieldCheck size={16} /> Review audit logs and enable encrypted backups</li>
             </ul>
           </section>
         </div>

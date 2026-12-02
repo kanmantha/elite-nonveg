@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useMemo, useReducer } from 'react
 import { SEED_NOTIFICATIONS, SEED_STATE, SEED_USER } from '../data/seed';
 import { cartKey } from '../utils/pricing';
 
-const STORAGE_KEY = 'elite_nonveg_react_v3';
+const STORAGE_KEY = 'elite_nonveg_react_v4';
 
 const DEFAULT_ADDRESSES = [
   {
@@ -45,9 +45,14 @@ function loadState() {
       user: { ...base.user, ...stored.user },
       compare: stored.compare || [],
       grns: stored.grns || base.grns,
+      purchaseReturns: stored.purchaseReturns || base.purchaseReturns,
       supplierPayments: stored.supplierPayments || base.supplierPayments,
       inventoryLedger: stored.inventoryLedger || base.inventoryLedger,
       invoices: stored.invoices || base.invoices,
+      creditNotes: stored.creditNotes || base.creditNotes,
+      refunds: stored.refunds || base.refunds,
+      stockAdjustments: stored.stockAdjustments || base.stockAdjustments,
+      auditLogs: stored.auditLogs || base.auditLogs,
       expenses: stored.expenses || base.expenses,
       purchaseOrders: stored.purchaseOrders || base.purchaseOrders,
       suppliers: stored.suppliers || base.suppliers,
@@ -184,14 +189,24 @@ function reducer(state, action) {
         ),
       };
 
-    case 'UPSERT':
-      return { ...state, [action.collection]: upsert(state[action.collection], action.item, action.key || 'id') };
+    case 'UPSERT': {
+      const collection = action.collection;
+      const next = { ...state, [collection]: upsert(state[collection], action.item, action.key || 'id') };
+      if (action.audit !== false) {
+        next.auditLogs = [{ id: Date.now() + Math.random(), at: new Date().toISOString(), actor: state.adminRole || 'System', action: 'UPSERT', entity: collection, ref: String(action.item?.id ?? ''), detail: action.auditDetail || `Upserted ${collection}` }, ...(state.auditLogs || [])].slice(0, 300);
+      }
+      return next;
+    }
 
-    case 'DELETE':
-      return {
-        ...state,
-        [action.collection]: state[action.collection].filter((item) => item[action.key || 'id'] !== action.id),
-      };
+    case 'DELETE': {
+      const collection = action.collection;
+      const next = { ...state, [collection]: state[collection].filter((item) => item[action.key || 'id'] !== action.id) };
+      next.auditLogs = [{ id: Date.now() + Math.random(), at: new Date().toISOString(), actor: state.adminRole || 'System', action: 'DELETE', entity: collection, ref: String(action.id), detail: action.auditDetail || `Deleted from ${collection}` }, ...(state.auditLogs || [])].slice(0, 300);
+      return next;
+    }
+
+    case 'LOG_AUDIT':
+      return { ...state, auditLogs: [{ id: Date.now() + Math.random(), at: new Date().toISOString(), actor: state.adminRole || 'System', ...action.entry }, ...(state.auditLogs || [])].slice(0, 300) };
 
     case 'LOGIN':
       return { ...state, user: { ...state.user, ...action.user, signedIn: true } };

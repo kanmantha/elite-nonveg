@@ -51,6 +51,11 @@ import AdminInvoicesPage from './pages/admin/AdminInvoicesPage';
 import AdminStockLedgerPage from './pages/admin/AdminStockLedgerPage';
 import AdminGrnPage from './pages/admin/AdminGrnPage';
 import AdminSupplierPaymentsPage from './pages/admin/AdminSupplierPaymentsPage';
+import AdminPurchaseReturnsPage from './pages/admin/AdminPurchaseReturnsPage';
+import AdminCreditNotesPage from './pages/admin/AdminCreditNotesPage';
+import AdminRefundsPage from './pages/admin/AdminRefundsPage';
+import AdminStockAdjustmentsPage from './pages/admin/AdminStockAdjustmentsPage';
+import AdminAuditLogsPage from './pages/admin/AdminAuditLogsPage';
 
 import RiderOrdersPage from './pages/rider/RiderOrdersPage';
 import RiderPerformancePage from './pages/rider/RiderPerformancePage';
@@ -120,11 +125,15 @@ export default function App() {
           <Route path="forecast" element={<AdminForecastPage />} />
           <Route path="inventory" element={<AdminInventoryPage />} />
           <Route path="stock-ledger" element={<AdminStockLedgerPage />} />
+          <Route path="stock-adjustments" element={<AdminStockAdjustmentsPage />} />
           <Route path="vendors" element={<AdminVendorsPage />} />
           <Route path="purchases" element={<AdminPurchasesPage />} />
           <Route path="grn" element={<AdminGrnPage />} />
+          <Route path="purchase-returns" element={<AdminPurchaseReturnsPage />} />
           <Route path="expenses" element={<AdminExpensesPage />} />
           <Route path="invoices" element={<AdminInvoicesPage />} />
+          <Route path="credit-notes" element={<AdminCreditNotesPage />} />
+          <Route path="refunds" element={<AdminRefundsPage />} />
           <Route path="supplier-payments" element={<AdminSupplierPaymentsPage />} />
           <Route path="riders" element={<AdminRidersPage />} />
           <Route path="support" element={<AdminSupportPage />} />
@@ -132,6 +141,7 @@ export default function App() {
           <Route path="membership" element={<AdminMembershipPage />} />
           <Route path="quality" element={<AdminQualityPage />} />
           <Route path="security" element={<AdminSecurityPage />} />
+          <Route path="audit-logs" element={<AdminAuditLogsPage />} />
           <Route path="team" element={<AdminTeamPage />} />
           <Route path="settings" element={<AdminSettingsPage />} />
         </Route>

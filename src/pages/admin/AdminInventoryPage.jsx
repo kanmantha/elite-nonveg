@@ -22,7 +22,8 @@ export default function AdminInventoryPage() {
 
   const adjust = (product, amount) => {
     const stock = Math.max(0, product.stock + amount);
-    dispatch({ type: 'UPSERT', collection: 'products', item: { ...product, stock } });
+    dispatch({ type: 'UPSERT', collection: 'products', item: { ...product, stock }, auditDetail: `Stock adjusted for ${product.name}` });
+    dispatch({ type: 'UPSERT', collection: 'inventoryLedger', item: { id: Date.now() + Math.random(), date: new Date().toISOString().slice(0,10), product: product.name, type: 'Adjustment', qty: amount, ref: 'INV-ADJ', by: state.adminRole, balance: stock }, audit: false });
     notify(`${product.name} stock set to ${stock}`);
   };
 
@@ -97,3 +98,5 @@ export default function AdminInventoryPage() {
     </div>
   );
 }
+
+

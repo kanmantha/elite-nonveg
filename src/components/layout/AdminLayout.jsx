@@ -24,9 +24,11 @@ const MENU = [
     { label: 'Categories & Cutting', to: '/admin/categories' },
     { label: 'Inventory & Stock', to: '/admin/inventory' },
     { label: 'Stock Ledger', to: '/admin/stock-ledger' },
+    { label: 'Stock Adjustments', to: '/admin/stock-adjustments' },
     { label: 'Suppliers & Vendors', to: '/admin/vendors' },
     { label: 'Purchase Orders', to: '/admin/purchases' },
     { label: 'GRN / Receiving', to: '/admin/grn' },
+    { label: 'Purchase Returns', to: '/admin/purchase-returns' },
   ]},
   { group: 'Customers & CRM', icon: Users, items: [
     { label: 'Customers', to: '/admin/customers' },
@@ -48,10 +50,13 @@ const MENU = [
   { group: 'Finance', icon: Wallet, items: [
     { label: 'Expenses & Payouts', to: '/admin/expenses' },
     { label: 'Invoices & Tax', to: '/admin/invoices' },
+    { label: 'Credit Notes', to: '/admin/credit-notes' },
+    { label: 'Refunds', to: '/admin/refunds' },
     { label: 'Supplier Payments', to: '/admin/supplier-payments' },
   ]},
   { group: 'Administration', icon: ShieldCheck, items: [
     { label: 'Team & Permissions', to: '/admin/team' },
+    { label: 'Audit Logs', to: '/admin/audit-logs' },
     { label: 'Security & Compliance', to: '/admin/security' },
     { label: 'Delivery & Payments', to: '/admin/settings' },
   ]},
@@ -61,8 +66,8 @@ const ROLE_ACCESS = {
   Owner: null,
   Operations: new Set([
     'Dashboard','Analytics & Reports','AI Demand Forecast','Order Board','POS & Label Print','Fish Pre-Bookings',
-    'All Products','Categories & Cutting','Inventory & Stock','Stock Ledger','Suppliers & Vendors','Purchase Orders','GRN / Receiving',
-    'Riders & KYC','Quality & Hygiene','Expenses & Payouts','Invoices & Tax','Supplier Payments','Security & Compliance','Delivery & Payments',
+    'All Products','Categories & Cutting','Inventory & Stock','Stock Ledger','Stock Adjustments','Suppliers & Vendors','Purchase Orders','GRN / Receiving','Purchase Returns',
+    'Riders & KYC','Quality & Hygiene','Expenses & Payouts','Invoices & Tax','Credit Notes','Refunds','Supplier Payments','Audit Logs','Security & Compliance','Delivery & Payments',
   ]),
   Growth: new Set([
     'Dashboard','Analytics & Reports','AI Demand Forecast','Customers','Drop-off Leads','Support Tickets','Bulk & Corporate Orders',
